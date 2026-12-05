@@ -9,7 +9,7 @@ NEWS_FEEDS = [
     {"name": "Football Italia", "url": "https://football-italia.net/feed/"},
     # Google News search feeds: a way to follow sites that have no RSS of their own.
     # Headline + link only (no photos). Unverified from my side; check the log lines.
-    {"name": "OneFootball", "url": "https://news.google.com/rss/search?q=site:onefootball.com+when:1d&hl=en&gl=US&ceid=US:en"},
+    {"name": "OneFootball", "url": "https://news.google.com/rss/search?q=site:onefootball.com/en+when:1d&hl=en&gl=US&ceid=US:en"},
     {"name": "ESPN FC", "url": "https://news.google.com/rss/search?q=site:espn.com/soccer+when:1d&hl=en&gl=US&ceid=US:en"},
     {"name": "Fabrizio Romano (via news sites)", "url": "https://news.google.com/rss/search?q=%22Fabrizio+Romano%22+when:1d&hl=en&gl=US&ceid=US:en"},
     # Persian (not verified from my side - open each URL in a browser once.

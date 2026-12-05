@@ -55,12 +55,18 @@ def get_feed(url):
 
 
 # ---------- translation ----------
+PERSIAN_ONLY = set("پچژگکی")  # Persian letter forms (Arabic uses ك ي instead of ک ی)
+
+
 def is_persian(text):
-    letters = [c for c in text if c.isalpha()]
+    """True for Persian text. Arabic text is NOT Persian and must still be translated."""
+    letters = [ch for ch in text if ch.isalpha()]
     if not letters:
         return False
-    fa = sum(1 for c in letters if "\u0600" <= c <= "\u06ff")
-    return fa / len(letters) > 0.5
+    arabic_script = sum(1 for ch in letters if "\u0600" <= ch <= "\u06ff")
+    if arabic_script / len(letters) <= 0.5:
+        return False
+    return any(ch in PERSIAN_ONLY for ch in letters)
 
 
 _google_blocked = False

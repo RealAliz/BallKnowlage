@@ -2,6 +2,7 @@
 GitHub Actions starts this about once an hour."""
 import calendar
 import html
+from difflib import SequenceMatcher
 import random
 import re
 import time
@@ -62,6 +63,14 @@ def find_image(e):
     return m.group(1) if m else None
 
 
+def same_text(title, summary):
+    """True when the summary just repeats the title (common in some feeds)."""
+    a, b = title.lower().strip(), summary.lower().strip()
+    if not b:
+        return True
+    return b.startswith(a[:40]) or SequenceMatcher(None, a, b[: len(a) + 30]).ratio() > 0.75
+
+
 VIDEO_WORDS = ("ویدیو", "ویدئو", "فیلم", "video", "watch")
 
 
@@ -118,13 +127,28 @@ def collect_news():
         print(f"[feed] {feed['name']}: {len(parsed.entries)} entries, {len(fresh)} fresh")
         for e in fresh:
             link = e.get("link", "")
+            title = clean(e.get("title", ""))
+            summary = clean(e.get("summary", ""))[:400]
+            source = feed["name"]
+            if "news.google.com" in feed["url"]:
+                # Google News: "Headline - Publisher", and the summary only repeats it
+                pub = (e.get("source") or {}).get("title")
+                if pub and title.endswith(f" - {pub}"):
+                    title = title[: -(len(pub) + 3)].strip()
+                elif " - " in title:
+                    title = title.rsplit(" - ", 1)[0].strip()
+                summary = ""
+                if pub:
+                    source = pub
+            if summary and same_text(title, summary):
+                summary = ""
             items.append(
                 {
                     "id": e.get("id") or link,
                     "kind": "news",
-                    "source": feed["name"],
-                    "title": clean(e.get("title", "")),
-                    "summary": clean(e.get("summary", ""))[:400],
+                    "source": source,
+                    "title": title,
+                    "summary": summary,
                     "link": link,
                     "image": find_image(e),
                     "video": find_video(e),
